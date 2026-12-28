@@ -12,8 +12,8 @@
 
 // wifi
 
-char ssid[] = "";
-char pass[] = "";
+char ssid[] = "narraiphone";
+char pass[] = "daohailam123";
 
 // define pin
 
@@ -23,12 +23,18 @@ char pass[] = "";
 #define MQ2_PIN 34      
 #define FLAME_PIN 27
 
-#define LED_PIN 26
+#define LED_PIN 2
 #define BUZZER_PIN 25
 
-#define SDA_PIN 21
-#define SCL_PIN 22
+#define SDA_PIN 32
+#define SCL_PIN 33
 
+#define OLED_SDA 21     // OLED
+#define OLED_SCL 22
+
+#define FAN_PIN 19
+const int FAN_ON = HIGH;
+const int FAN_OFF = LOW;
 // =cam bien
 
 DHT dht(DHTPIN, DHTTYPE);
@@ -36,7 +42,7 @@ DHT dht(DHTPIN, DHTTYPE);
 LiquidCrystal_I2C lcd(0x27, 16, 2);
 
 // OLED 1.3 inch, chip SH1106
-U8G2_SH1106_128X64_NONAME_F_HW_I2C u8g2(U8G2_R0, U8X8_PIN_NONE, SCL_PIN, SDA_PIN);
+U8G2_SH1106_128X64_NONAME_F_SW_I2C u8g2(U8G2_R0, /* SCL */ OLED_SCL, /* SDA */ OLED_SDA, U8X8_PIN_NONE);
 
 BlynkTimer timer;
 
@@ -58,6 +64,7 @@ int alarmLevel = 0;
 int previousLevel = -1;
 
 bool pendingNotification = false;
+
 
 //doc du lieu
 
@@ -199,7 +206,7 @@ void updateOLED() {
   u8g2.sendBuffer();
 
   // Tra toc do I2C ve 100kHz cho LCD
-  Wire.setClock(100000);
+  //Wire.setClock(100000);
 }
 
 //canh bao tai cho
@@ -321,13 +328,22 @@ void setup() {
 
   pinMode(MQ2_PIN, INPUT);
   pinMode(FLAME_PIN, INPUT);
+  pinMode(FAN_PIN, OUTPUT);
+  digitalWrite(FAN_PIN, FAN_OFF);
 
   dht.begin();
 
-  Wire.begin(SDA_PIN, SCL_PIN);
-
+  Wire.begin(SDA_PIN, SCL_PIN);      // LCD
+  
+  delay(500);
+  for (byte a = 1; a < 127; a++) {
+  Wire1.beginTransmission(a);
+  if (Wire1.endTransmission() == 0) {
+    Serial.print("OLED: 0x");
+    Serial.println(a, HEX);
+  }
+}
   u8g2.begin();
-  Wire.setClock(100000);
 
   lcd.init();
   lcd.backlight();
@@ -376,5 +392,7 @@ void loop() {
 
 
   updateAlarm();
+  bool fanOn = (alarmLevel == 1 || alarmLevel == 2);
+  digitalWrite(FAN_PIN, fanOn ? FAN_ON : FAN_OFF);
 
 }
