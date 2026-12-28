@@ -1,5 +1,4 @@
-
-
+//du an bao chay thong minh - xd01
 #define BLYNK_TEMPLATE_ID "TMPL6H50JinNE"
 #define BLYNK_TEMPLATE_NAME "FIRE ALARM SYSTEM XD01"
 #define BLYNK_AUTH_TOKEN "pbIOhdfQlgHUmnqcJrYYmMIaUNztw1ls"
@@ -11,17 +10,17 @@
 #include <U8g2lib.h>
 #include "DHT.h"
 
-// ================= WIFI =================
+// wifi
 
-char ssid[] = "YOUR_WIFI_NAME";
-char pass[] = "YOUR_WIFI_PASSWORD";
+char ssid[] = "";
+char pass[] = "";
 
-// ================= PIN =================
+// define pin
 
 #define DHTPIN 4
 #define DHTTYPE DHT11
 
-#define MQ2_PIN 34      // Chan DO cua MQ-2
+#define MQ2_PIN 34      
 #define FLAME_PIN 27
 
 #define LED_PIN 26
@@ -30,7 +29,7 @@ char pass[] = "YOUR_WIFI_PASSWORD";
 #define SDA_PIN 21
 #define SCL_PIN 22
 
-// ================= SENSOR =================
+// =cam bien
 
 DHT dht(DHTPIN, DHTTYPE);
 
@@ -42,13 +41,10 @@ U8G2_SH1106_128X64_NONAME_F_HW_I2C u8g2(U8G2_R0, U8X8_PIN_NONE, SCL_PIN, SDA_PIN
 BlynkTimer timer;
 
 const float TEMP_THRESHOLD = 45.0;
-
-// Module MQ-2 va Flame thuong active LOW.
-// Kiem tra lai module cua ban.
 const int MQ_ACTIVE = LOW;
 const int FLAME_ACTIVE = LOW;
 
-// ================= DATA =================
+//data
 
 float temperature = 0;
 float humidity = 0;
@@ -63,7 +59,7 @@ int previousLevel = -1;
 
 bool pendingNotification = false;
 
-// ================= READ SENSOR =================
+//doc du lieu
 
 void readSensors() {
 
@@ -84,7 +80,7 @@ void readSensors() {
   bool highTemp = dhtOK &&
                   temperature >= TEMP_THRESHOLD;
 
-  // ================= ALARM LEVEL =================
+  //cac cap do canh bao 
 
   if (fireDetected) {
     alarmLevel = 3;
@@ -99,7 +95,7 @@ void readSensors() {
     alarmLevel = 0;
   }
 
-  // Chi tao thong bao khi muc canh bao thay doi
+  //thong bao
 
   if (alarmLevel != previousLevel) {
 
@@ -113,7 +109,7 @@ void readSensors() {
     previousLevel = alarmLevel;
   }
 
-  // ================= SERIAL =================
+  // test
 
   Serial.print("Temperature: ");
   if (dhtOK) Serial.print(temperature);
@@ -133,7 +129,7 @@ void readSensors() {
   Serial.println(alarmLevel);
 }
 
-// ================= LCD =================
+//lcd 16x2
 
 void updateLCD() {
 
@@ -172,7 +168,7 @@ void updateLCD() {
   }
 }
 
-// ================= OLED =================
+//oled 1.3
 
 void updateOLED() {
 
@@ -206,7 +202,7 @@ void updateOLED() {
   Wire.setClock(100000);
 }
 
-// ================= LOCAL ALARM =================
+//canh bao tai cho
 
 void updateAlarm() {
 
@@ -249,7 +245,7 @@ void updateAlarm() {
   }
 }
 
-// ================= BLYNK DATA =================
+//app
 
 void sendData() {
 
@@ -267,7 +263,7 @@ void sendData() {
   Blynk.virtualWrite(V4, alarmLevel);
 }
 
-// ================= NOTIFICATION =================
+// thong bao
 
 void sendNotification() {
 
@@ -296,7 +292,7 @@ void sendNotification() {
   pendingNotification = false;
 }
 
-// ================= WIFI / BLYNK =================
+//wifi
 
 void reconnectBlynk() {
 
@@ -314,7 +310,7 @@ void reconnectBlynk() {
   }
 }
 
-// ================= SETUP =================
+//setup
 
 void setup() {
 
@@ -368,7 +364,7 @@ void setup() {
 
 }
 
-// ================= LOOP =================
+//loop
 
 void loop() {
 
@@ -378,8 +374,6 @@ void loop() {
 
   timer.run();
 
-  // Canh bao tai cho luon duoc xu ly
-  // khong phu thuoc Wi-Fi
 
   updateAlarm();
 
